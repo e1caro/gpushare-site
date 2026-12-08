@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn on virtualization · GPUShare</title>
+<meta name="description" content="How to switch on virtualization (SVM Mode or Intel Virtualization Technology) in your PC's BIOS, step by step, so you can share your GPU with GPUShare.">
+<link rel="canonical" href="https://gpushare.eu/bios/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%230e0f0d%27/%3E%3Cg%20fill=%27%23c9a66b%27%3E%3Crect%20x=%2711%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2711%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%2715%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2715%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%2719%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2719%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%278.5%27%20y=%278.5%27%20width=%2715.0%27%20height=%2715.0%27%20rx=%271.5%27/%3E%3C/g%3E%3Crect%20x=%2713%27%20y=%2713%27%20width=%276%27%20height=%276%27%20rx=%271%27%20fill=%27%230e0f0d%27/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root {
+  --bg: #0e0f0d; --panel: #151612; --panel2: #1d1e19; --line: #282921; --line2: #3d3e34;
+  --text: #efeadc; --muted: #a8a393; --load: #c9a66b; --load-ink: #16120a; --ok: #9cc5a8;
+  --font: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; font: 400 17px/1.6 var(--font); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--load); outline-offset: 3px; }
+::selection { background: var(--load); color: var(--load-ink); }
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 22px; }
+.nav { position: sticky; top: 0; z-index: 10; background: rgba(14, 15, 13, 0.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.nav .wrap { height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; text-decoration: none; }
+.brand i { width: 26px; height: 26px; flex: none; background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%277%27%20fill=%27%230e0f0d%27/%3E%3Cg%20fill=%27%23c9a66b%27%3E%3Crect%20x=%2711%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2711%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%2715%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2715%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%2719%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2719%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%278.5%27%20y=%278.5%27%20width=%2715.0%27%20height=%2715.0%27%20rx=%271.5%27/%3E%3C/g%3E%3Crect%20x=%2713%27%20y=%2713%27%20width=%276%27%20height=%276%27%20rx=%271%27%20fill=%27%230e0f0d%27/%3E%3C/svg%3E") center / contain no-repeat; }
+.nav a.back { font-size: 14.5px; color: var(--muted); text-decoration: none; }
+.nav a.back:hover { color: var(--text); }
+header.top { padding: 54px 0 34px; background: radial-gradient(ellipse 90% 80% at 50% 0%, rgba(201, 166, 107, 0.11), transparent 72%); }
+h1 { font-weight: 300; font-size: clamp(36px, 9vw, 58px); line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.05em; letter-spacing: -0.02em; color: var(--load); }
+.lead { font-size: 18.5px; line-height: 1.5; color: var(--muted); margin-top: 18px; text-wrap: pretty; }
+section { padding: 38px 0; border-top: 1px solid var(--line); }
+h2 { font-weight: 300; font-size: clamp(26px, 6vw, 34px); line-height: 1.12; letter-spacing: -0.03em; display: flex; gap: 14px; align-items: baseline; }
+h2 .num { flex: none; font: italic 400 30px/1 var(--serif); color: var(--load); font-variant-numeric: lining-nums; }
+section > .wrap > p, section li { text-wrap: pretty; }
+section > .wrap > p { margin-top: 14px; color: var(--muted); }
+section b, .card b { color: var(--text); font-weight: 600; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 20px 22px; margin-top: 18px; }
+.card .kicker { display: block; font-size: 13px; font-weight: 600; line-height: 1.4; letter-spacing: 0.09em; text-transform: uppercase; color: var(--load); }
+.fast { counter-reset: n; margin-top: 12px; display: grid; gap: 10px; }
+.fast li { counter-increment: n; display: grid; grid-template-columns: 26px 1fr; gap: 6px; color: var(--muted); }
+.fast li::before { content: counter(n); font: italic 400 20px/1.3 var(--serif); color: var(--load); }
+.pick { margin-top: 14px; }
+.pick .label { font-size: 14.5px; color: var(--muted); margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { font: 500 15px/1 var(--font); color: var(--text); background: transparent; border: 1px solid var(--line2); border-radius: 99px;
+  padding: 11px 16px; min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.chips button[aria-pressed="true"] { background: var(--load); border-color: var(--load); color: var(--load-ink); }
+.mine { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 12px; }
+.mine div { display: grid; gap: 2px; }
+.mine div[hidden] { display: none; }
+.mine span { font-size: 13.5px; color: var(--muted); }
+.mine b { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+.ways { margin-top: 16px; display: grid; gap: 12px; }
+.ways li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; color: var(--muted); }
+.ways li b:first-child { display: block; margin-bottom: 4px; }
+.path { color: var(--text); }
+.path i { font-style: normal; color: var(--load); padding: 0 3px; }
+.bios { margin-top: 20px; border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; background: #0b1016; font: 400 14px/1.4 var(--mono); }
+.bios .bar { display: flex; gap: 14px; padding: 9px 14px; background: #131b25; color: #8fa3b8; font-size: 12.5px; overflow: hidden; white-space: nowrap; }
+.bios .bar b { color: #e8eef5; font-weight: 600; }
+.bios .rows { padding: 8px 0; }
+.bios .rows div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 14px; color: #8fa3b8; }
+.bios .rows div.hit { background: rgba(201, 166, 107, 0.16); color: var(--text); box-shadow: inset 3px 0 0 var(--load); }
+.bios .rows div.hit span:last-child { color: var(--load); font-weight: 600; }
+.bios .foot { padding: 8px 14px; border-top: 1px solid #1c2733; color: #8fa3b8; font-size: 12px; }
+.cap { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+.names { margin-top: 14px; display: grid; gap: 8px; }
+.names li { color: var(--muted); padding-left: 18px; position: relative; }
+.names li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 7px; height: 1px; background: var(--load); }
+kbd { font: 600 13.5px/1 var(--font); color: var(--text); background: var(--panel2); border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 6px; padding: 4px 7px; white-space: nowrap; }
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; padding: 16px 34px 16px 0; position: relative; font-weight: 500; min-height: 44px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; position: absolute; right: 4px; top: 12px; font: 300 24px/1 var(--font); color: var(--load); }
+details[open] summary::after { content: "–"; }
+details p { color: var(--muted); padding: 0 0 18px; }
+.qa { margin-top: 18px; }
+footer { padding: 30px 0 46px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
+footer a { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chips button { transition: none; } }
+</style>
+</head>
+<body>
+<div class="nav"><div class="wrap"><a class="brand" href="/"><i></i>GPUShare</a><a class="back" href="/">Back to the page</a></div></div>
+
+<header class="top"><div class="wrap">
+  <h1>Turn on <em>virtualization.</em></h1>
+  <p class="lead">GPUShare runs rented jobs inside a closed-off virtual machine, so they cannot reach your files. A virtual machine needs a feature of your processor called virtualization. On your PC it is switched off, and the switch is in the BIOS: the settings screen a PC shows before Windows starts.</p>
+  <div class="card">
+    <h2 class="kicker">The short version</h2>
+    <ol class="fast">
+      <li><span>Restart into the BIOS: use the button in GPUShare, or press <kbd>Del</kbd> or <kbd>F2</kbd> while the PC starts.</span></li>
+      <li><span>Find <b>SVM Mode</b> (AMD processor) or <b>Intel Virtualization Technology</b> (Intel processor).</span></li>
+      <li><span>Set it to <b>Enabled</b>. Change nothing else.</span></li>
+      <li><span>Press <kbd>F10</kbd> to save and exit. In GPUShare, press <b>I turned it on, try again</b>.</span></li>
+    </ol>
+  </div>
+</div></header>
+
+<section id="yours"><div class="wrap">
+  <h2><span class="num">0</span><span>Tell this page <em>your PC.</em></span></h2>
+  <p>GPUShare names your processor and the maker of your PC in the Earn tab. Pick them here and the steps below use the right names. Not sure? Leave them; the steps still work.</p>
+  <div class="card">
+    <div class="pick"><div class="label">Processor</div><div class="chips" id="cpu">
+      <button type="button" data-v="amd" aria-pressed="false">AMD</button><button type="button" data-v="intel" aria-pressed="false">Intel</button>
+    </div></div>
+    <div class="pick"><div class="label">Maker of the PC or motherboard</div><div class="chips" id="maker">
+      <button type="button" data-v="asus" aria-pressed="false">ASUS</button><button type="button" data-v="msi" aria-pressed="false">MSI</button><button type="button" data-v="gigabyte" aria-pressed="false">Gigabyte</button><button type="button" data-v="asrock" aria-pressed="false">ASRock</button><button type="button" data-v="hp" aria-pressed="false">HP</button><button type="button" data-v="dell" aria-pressed="false">Dell</button><button type="button" data-v="lenovo" aria-pressed="false">Lenovo</button><button type="button" data-v="acer" aria-pressed="false">Acer</button><button type="button" data-v="other" aria-pressed="false">Other</button>
+    </div></div>
+    <div class="mine" aria-live="polite">
+      <div><span>Key that opens the BIOS</span><b id="m-key">Del or F2</b></div>
+      <div><span>Name of the switch</span><b id="m-name">SVM Mode, or Intel Virtualization Technology</b></div>
+      <div><span>Where it usually is</span><b id="m-where">Under Advanced, CPU or Security</b></div>
+      <div id="m-adv-row" hidden><span>Key for the advanced view</span><b id="m-adv"></b></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="open"><div class="wrap">
+  <h2><span class="num">1</span><span>Open <em>the BIOS.</em></span></h2>
+  <p>Save your work first: the PC restarts. Use the first way that works for you.</p>
+  <ol class="ways">
+    <li><b>From GPUShare</b>In the Earn tab, press <b>Restart into the BIOS</b> and say Yes when Windows asks. The PC restarts straight into it.</li>
+    <li><b>From Windows</b><span class="path">Settings <i>›</i> System <i>›</i> Recovery <i>›</i> Advanced startup: Restart now <i>›</i> Troubleshoot <i>›</i> Advanced options <i>›</i> UEFI Firmware Settings <i>›</i> Restart</span></li>
+    <li><b>With a key</b>Restart the PC and press <kbd id="k-key">Del</kbd> again and again from the moment the screen goes black. If Windows starts as usual, you were too late: restart and try once more.</li>
+  </ol>
+</div></section>
+
+<section id="find"><div class="wrap">
+  <h2><span class="num">2</span><span>Find <em>the switch.</em></span></h2>
+  <p>You move with the arrow keys or the mouse. Many BIOS screens open in a simple view with few settings: <span id="t-adv">look for a button called Advanced Mode and open it first.</span></p>
+  <p>Then go to <b class="path" id="t-where">a page called Advanced, CPU, Processor or Security</b> and look for a line with one of these names:</p>
+  <ul class="names">
+    <li><b>SVM Mode</b>, on PCs with an AMD processor. It is also written AMD-V.</li>
+    <li><b>Intel Virtualization Technology</b>, on PCs with an Intel processor. It is also written VT-x or VMX.</li>
+    <li><b>Virtualization Technology</b> or just <b>Virtualization</b>, on many laptops.</li>
+  </ul>
+  <div class="bios" aria-hidden="true">
+    <div class="bar"><span>Main</span><b>Advanced</b><span>Boot</span><span>Security</span><span>Exit</span></div>
+    <div class="rows">
+      <div><span>Core Performance Boost</span><span>Auto</span></div>
+      <div class="hit"><span id="d-name">SVM Mode</span><span>Disabled</span></div>
+      <div><span>SMT Mode</span><span>Auto</span></div>
+      <div><span>Global C-state Control</span><span>Auto</span></div>
+    </div>
+    <div class="foot">Enter: change · F10: save and exit · Esc: back</div>
+  </div>
+  <p class="cap">A drawing, not a photo. Your screen has other colours and other lines around it.</p>
+  <p>Lines called <b>VT-d</b>, <b>IOMMU</b> or <b>SR-IOV</b> are a different thing. Leave them as they are.</p>
+</div></section>
+
+<section id="on"><div class="wrap">
+  <h2><span class="num">3</span><span>Set it to <em>Enabled.</em></span></h2>
+  <p>Select the line, press <kbd>Enter</kbd> and choose <b>Enabled</b>. That is the only change. Leave every other setting alone.</p>
+</div></section>
+
+<section id="save"><div class="wrap">
+  <h2><span class="num">4</span><span>Save <em>and exit.</em></span></h2>
+  <p>Press <kbd>F10</kbd> and confirm with <b>Yes</b> or <b>OK</b>. On screens without that key, open the Exit page and choose <b>Save Changes and Exit</b>. The PC restarts into Windows.</p>
+</div></section>
+
+<section id="back"><div class="wrap">
+  <h2><span class="num">5</span><span>Back in <em>Windows.</em></span></h2>
+  <p>GPUShare opens again by itself; if it does not, open it. In the Earn tab press <b>I turned it on, try again</b>. The setup now runs to the end, and <b>Start sharing</b> turns on.</p>
+  <p>To check the switch yourself: open Task Manager with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Esc</kbd>, go to Performance, then CPU, and read the line <b>Virtualization</b>. It must say Enabled.</p>
+</div></section>
+
+<section id="questions"><div class="wrap">
+  <h2><span>Questions <em>people ask.</em></span></h2>
+  <div class="qa">
+    <details><summary>Is it safe to change this?</summary><p>Yes. It is a standard setting that programs such as Docker, the Windows Subsystem for Linux and Android emulators also need. It deletes nothing, it does not touch your files, and you can switch it off again the same way.</p></details>
+    <details><summary>Will my games run slower?</summary><p>Usually you will not notice it. With virtualization in use, Windows runs a thin layer under itself, and a few games lose a few percent of speed. If that bothers you, set the line back to Disabled; sharing then stops working, renting still works.</p></details>
+    <details><summary>I cannot find the line.</summary><p>Some BIOS screens have a search box: type SVM or Virtualization. If there is none, open every page whose name has Advanced, CPU, Processor, Security or System Configuration in it. If the line is still missing, ask in the Help tab of GPUShare and say the maker and model of your PC.</p></details>
+    <details><summary>I changed something else by mistake.</summary><p>If you have not saved yet, press <kbd>Esc</kbd> and choose to exit without saving, then start again. If you already saved and the PC behaves oddly, open the BIOS again and choose Load Optimized Defaults on the Exit page: it puts every setting back, so turn the virtualization line on again afterwards.</p></details>
+    <details><summary>The line already says Enabled, but GPUShare still asks.</summary><p>Then the BIOS is fine. Go back to Windows and press the button in GPUShare again. It turns on the Windows part of the sandbox and asks for one restart.</p></details>
+    <details><summary>Do I need this to rent a GPU?</summary><p>No. Only a PC that shares its card needs it.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Stuck? Ask in the Help tab of GPUShare, or on <a href="/">gpushare.eu</a>.</div></footer>
+
+<script>
+const MAKERS = {
+  asus: { key: "Del or F2", adv: "F7", where: "Advanced › CPU Configuration" },
+  msi: { key: "Del", adv: "F7", where: "OC › CPU Features", amd: "OC › Advanced CPU Configuration" },
+  gigabyte: { key: "Del", adv: "F2", where: "Tweaker › Advanced CPU Settings" },
+  asrock: { key: "Del or F2", adv: "F6", where: "Advanced › CPU Configuration" },
+  hp: { key: "Esc, then F10", where: "Configuration, or Advanced › System Options" },
+  dell: { key: "F2", where: "Virtualization Support" },
+  lenovo: { key: "F1 or F2", where: "Configuration or Security › Virtualization" },
+  acer: { key: "F2", where: "Main or Advanced" },
+  other: { key: "Del or F2", where: "A page called Advanced, CPU, Processor or Security" }
+};
+const pick = { cpu: null, maker: null };
+const $ = id => document.getElementById(id);
+function show() {
+  const m = MAKERS[pick.maker] || null;
+  const name = pick.cpu === "amd" ? "SVM Mode" : pick.cpu === "intel" ? "Intel Virtualization Technology" : "SVM Mode, or Intel Virtualization Technology";
+  const where = m ? (pick.cpu === "amd" && m.amd) || m.where : "Under Advanced, CPU or Security";
+  $("m-key").textContent = m ? m.key : "Del or F2";
+  $("m-name").textContent = name;
+  $("m-where").textContent = where;
+  $("m-adv-row").hidden = !(m && m.adv);
+  if (m && m.adv) $("m-adv").textContent = m.adv;
+  $("k-key").textContent = m ? m.key.split(",")[0].split(" or ")[0] : "Del";
+  $("t-adv").textContent = m && m.adv ? "press " + m.adv + " to open the advanced view first." : "look for a button called Advanced Mode and open it first.";
+  $("t-where").textContent = m && pick.maker !== "other" ? where : "a page called Advanced, CPU, Processor or Security";
+  $("d-name").textContent = pick.cpu === "intel" ? "Intel Virtualization Tech" : "SVM Mode";
+}
+for (const group of ["cpu", "maker"]) {
+  $(group).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    pick[group] = pick[group] === b.dataset.v ? null : b.dataset.v;
+    for (const x of $(group).children) x.setAttribute("aria-pressed", String(x.dataset.v === pick[group]));
+    show();
+  });
+}
+const q = new URLSearchParams(location.search);
+for (const group of ["cpu", "maker"]) {
+  const v = (q.get(group) || "").toLowerCase();
+  if ([...$(group).children].some(x => x.dataset.v === v)) { pick[group] = v; for (const x of $(group).children) x.setAttribute("aria-pressed", String(x.dataset.v === v)); }
+}
+show();
+</script>
+</body>
+</html>
