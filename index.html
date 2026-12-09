@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPUShare: GPU power for less than the market</title>
+<meta name="description" content="Rent a GPU for about 5 % under the usual marketplace price and pay only for the work done. Own an NVIDIA card? Share it with one button and get paid.">
+<link rel="canonical" href="https://gpushare.eu/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%273.5%203.5%2025%2025%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27s%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23f7c45c%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23d68e22%27/%3E%3C/linearGradient%3E%3Cmask%20id=%27h%27%3E%3Crect%20x=%273.5%27%20y=%273.5%27%20width=%2725%27%20height=%2725%27%20fill=%27white%27/%3E%3Crect%20x=%2713%27%20y=%2713%27%20width=%276%27%20height=%276%27%20rx=%271%27/%3E%3C/mask%3E%3C/defs%3E%3Cg%20mask=%27url%28%23h%29%27%20fill=%27url%28%23s%29%27%3E%3Crect%20x=%2711%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2711%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%2715%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2715%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%2719%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2719%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%278.5%27%20y=%278.5%27%20width=%2715.0%27%20height=%2715.0%27%20rx=%271.5%27/%3E%3C/g%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Archivo"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%;
+  font-display: swap; }
+:root {
+  --bg: #0e0f0d; --panel: #151612; --panel2: #1d1e19; --line: #282921; --line2: #3d3e34;
+  --text: #efeadc; --muted: #a8a393; --load: #c9a66b; --load-ink: #16120a; --ok: #9cc5a8;
+  --font: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; background: var(--bg); }
+body { margin: 0; font: 400 17px/1.6 var(--font); font-stretch: 100%; color: var(--text); background: var(--bg);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+:focus-visible { outline: 2px solid var(--load); outline-offset: 3px; }
+::selection { background: var(--load); color: var(--load-ink); }
+
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+.band { padding: 136px 0; border-top: 1px solid var(--line); }
+.gridbg { position: relative; isolation: isolate; }
+.gridbg::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 70% 62% at 50% 0%, rgba(201, 166, 107, 0.11), transparent 72%); }
+
+h1, h2 { font-weight: 300; text-wrap: balance; }
+h2 { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.08; letter-spacing: -0.03em; max-width: 18em; }
+h1 em, h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.05em; letter-spacing: -0.02em; color: var(--load); }
+h3 { font-size: 19px; font-weight: 500; line-height: 1.3; letter-spacing: -0.008em; }
+.lead { font-size: clamp(18px, 1.6vw, 20.5px); line-height: 1.5; color: var(--muted); max-width: 34em; margin-top: 22px; text-wrap: pretty; }
+.small { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+.muted { color: var(--muted); }
+
+.btn { display: inline-block; font: 500 15.5px/1 var(--font); letter-spacing: 0.01em; padding: 16px 26px; border-radius: 99px; border: 1px solid var(--text);
+  cursor: pointer; background: var(--text); color: var(--bg); text-decoration: none;
+  transition: transform .12s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
+.btn:hover { background: var(--load); border-color: var(--load); color: var(--load-ink); }
+.btn:active { transform: scale(0.97); }
+.btn.line { background: transparent; color: var(--text); border-color: var(--line2); }
+.btn.line:hover { background: transparent; border-color: var(--text); color: var(--text); }
+.btn.small-btn { font-size: 14px; padding: 11px 18px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
+
+.nav { position: sticky; top: 0; z-index: 50; background: rgba(14, 15, 13, 0.88); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line); transition: background-color .3s ease, border-color .3s ease; }
+.nav.top { background: rgba(14, 15, 13, 0); border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.nav .wrap { height: 64px; display: flex; align-items: center; gap: 30px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: -0.015em; text-decoration: none; }
+.brand i { width: 26px; height: 26px; flex: none; background: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%273.5%203.5%2025%2025%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27s%27%20x1=%270%27%20y1=%270%27%20x2=%270%27%20y2=%271%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23f7c45c%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%23d68e22%27/%3E%3C/linearGradient%3E%3Cmask%20id=%27h%27%3E%3Crect%20x=%273.5%27%20y=%273.5%27%20width=%2725%27%20height=%2725%27%20fill=%27white%27/%3E%3Crect%20x=%2713%27%20y=%2713%27%20width=%276%27%20height=%276%27%20rx=%271%27/%3E%3C/mask%3E%3C/defs%3E%3Cg%20mask=%27url%28%23h%29%27%20fill=%27url%28%23s%29%27%3E%3Crect%20x=%2711%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2711%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%2715%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2715%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%2719%27%20y=%275%27%20width=%272%27%20height=%2722%27%20rx=%271%27/%3E%3Crect%20x=%275%27%20y=%2719%27%20width=%2722%27%20height=%272%27%20rx=%271%27/%3E%3Crect%20x=%278.5%27%20y=%278.5%27%20width=%2715.0%27%20height=%2715.0%27%20rx=%271.5%27/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+.nav ul { display: flex; gap: 28px; margin-left: auto; }
+.nav li a { display: block; font-size: 14.5px; line-height: 22px; padding: 21px 0; text-decoration: none; color: var(--muted);
+  box-shadow: inset 0 -1px 0 transparent; transition: color .2s ease, box-shadow .2s ease; }
+.nav li a:hover { color: var(--text); }
+.nav li a[aria-current] { color: var(--text); box-shadow: inset 0 -1px 0 var(--load); }
+
+.hero { padding: 104px 0 0; }
+h1 { font-size: clamp(42px, 7.4vw, 100px); line-height: 1; letter-spacing: -0.04em; }
+h1 em { display: block; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 72px; align-items: start; margin-top: 56px; padding-bottom: 104px; }
+.hero .lead { max-width: 30em; margin-top: 0; }
+.dl-meta { color: var(--muted); margin-top: 16px; }
+.cmp { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cmp caption { caption-side: bottom; text-align: left; font-size: 13.5px; line-height: 1.5; color: var(--muted); padding-top: 16px; }
+.cmp th { font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: right;
+  padding: 0 0 14px; border-bottom: 1px solid var(--line2); }
+.cmp td { padding: 17px 0; border-bottom: 1px solid var(--line); font-size: 19px; text-align: right; }
+.cmp th:first-child, .cmp td:first-child { text-align: left; }
+.cmp td:nth-child(2) { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line2); }
+.cmp td:last-child { color: var(--load); font-size: 25px; letter-spacing: -0.02em; }
+.demo-note { padding: 18px 0 0; }
+
+.runs { border-top: 1px solid var(--line); padding: 20px 0; }
+.runs .wrap { display: flex; align-items: center; gap: 28px; }
+.runs-label { flex: none; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--load); }
+.runs-view { min-width: 0; flex: 1; overflow: hidden; }
+.runs-track { display: flex; flex-wrap: wrap; gap: 4px 0; }
+.runs-track li { flex: none; margin-right: 40px; font: italic 400 18px/1.5 var(--serif); color: var(--muted); white-space: nowrap; }
+.runs.go .runs-view { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.runs.go .runs-track { flex-wrap: nowrap; width: max-content; animation: runs 60s linear infinite; }
+.runs.go .runs-view:hover .runs-track { animation-play-state: paused; }
+@keyframes runs { to { transform: translateX(-50%); } }
+
+.num { display: block; width: 30px; font: italic 400 30px/1 var(--serif); color: var(--load); font-variant-numeric: lining-nums; }
+.adv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 72px; border-top: 1px solid var(--line2); }
+.adv li { padding: 36px 32px 40px 0; border-bottom: 1px solid var(--line); }
+.adv li:not(:nth-child(3n+1)) { padding-left: 32px; border-left: 1px solid var(--line); }
+.adv h3 { font-size: 22px; font-weight: 400; line-height: 1.22; letter-spacing: -0.018em; margin-top: 20px; text-wrap: balance; }
+.adv p { color: var(--muted); font-size: 16px; margin-top: 10px; }
+
+.band.tight { padding: 104px 0; }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+.way { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 28px;
+  text-decoration: none; transition: border-color .15s ease, background-color .15s ease; }
+.way:hover { border-color: var(--line2); background: var(--panel2); }
+.way h3 { font-size: 25px; font-weight: 400; letter-spacing: -0.022em; }
+.way p { color: var(--muted); font-size: 16px; margin-top: 8px; }
+.way .go { margin-top: auto; padding-top: 28px; font-weight: 500; font-size: 15px; }
+.way .go::after { content: "\2192"; display: inline-block; margin-left: 8px; color: var(--load); transition: transform .2s var(--out); }
+.way:hover .go::after { transform: translateX(5px); }
+
+.earn-title em { transition: color .5s ease; }
+.earn[data-on=false] .earn-title em { color: var(--muted); }
+.sub { font-size: clamp(26px, 3vw, 36px); font-weight: 300; line-height: 1.12; letter-spacing: -0.026em; margin-top: 104px; }
+.app { margin-top: 56px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); overflow: hidden; transition: border-color .5s ease; }
+.earn[data-on=true] .app { border-color: var(--load); }
+.winbar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.winbar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line2); }
+.winbar span { margin-left: 10px; }
+.app-body { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+.app-side { padding: 30px 28px 34px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 26px; }
+.card-name b { display: block; font-size: 21px; font-weight: 500; letter-spacing: -0.015em; }
+.card-name span { font-size: 14.5px; color: var(--muted); }
+.flip { display: flex; align-items: center; gap: 16px; }
+.switch { flex: none; width: 92px; height: 50px; border-radius: 25px; border: 1px solid var(--line2); padding: 0; cursor: pointer; position: relative;
+  background: var(--panel2); transition: background-color .35s ease, border-color .35s ease; }
+.switch i { position: absolute; left: 5px; top: 5px; width: 38px; height: 38px; border-radius: 50%; background: var(--text);
+  transition: transform .45s var(--out), background-color .35s ease; }
+.earn[data-on=true] .switch { background: var(--load); border-color: var(--load); }
+.earn[data-on=true] .switch i { transform: translateX(42px); background: var(--load-ink); }
+.flip b { display: block; font-size: 19px; font-weight: 500; line-height: 1.2; }
+.flip span { display: block; color: var(--muted); font-size: 14.5px; margin-top: 3px; }
+.app-main { display: flex; flex-direction: column; min-width: 0; }
+#load { display: block; width: 100%; height: 190px; flex: 1; }
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.readout > div { padding: 18px 24px 22px; }
+.readout > div + div { border-left: 1px solid var(--line); }
+.readout dt { font-size: 14px; color: var(--muted); }
+.readout dd { font-size: clamp(22px, 2.4vw, 31px); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-top: 4px;
+  font-variant-numeric: tabular-nums; transition: color .35s ease; }
+.earn[data-on=true] .readout dd { color: var(--load); }
+
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; margin-top: 64px; align-items: stretch; }
+.race { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 30px; display: grid; gap: 22px; align-content: center; }
+.race h3 { font-size: 16px; font-weight: 500; margin: 0 0 10px; display: flex; justify-content: space-between; gap: 12px; }
+.race h3 span { color: var(--muted); font-weight: 400; }
+.race .ln { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; margin-bottom: 5px; }
+.race .ln i { display: block; height: 100%; border-radius: 4px; background: var(--load); }
+.race .ten .ln { height: 6px; margin-bottom: 4px; }
+.race .ten .ln i { width: 10%; }
+.race .one .ln i { width: 100%; background: var(--line2); }
+.race .foot { font-size: 14.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+.race .foot b { color: var(--text); font-weight: 500; }
+.ai { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; margin-top: 64px; align-items: stretch; }
+.ai-how { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 32px; display: grid; gap: 24px; align-content: start; }
+.ai-how h3 { margin: 0 0 6px; }
+.ai-how p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.ai-names { display: flex; gap: 8px; flex-wrap: wrap; }
+.ai-names span { border: 1px solid var(--line2); border-radius: 99px; padding: 6px 14px; font-size: 14px; }
+.talk { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 30px; display: grid; gap: 14px; align-content: center; }
+.talk p { margin: 0; max-width: 34em; padding: 14px 18px; border-radius: 14px; font-size: 16px; line-height: 1.5; }
+.talk .you { justify-self: end; background: var(--panel2); border: 1px solid var(--line2); }
+.talk .bot { justify-self: start; color: var(--muted); }
+.talk .did { justify-self: start; display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 7px 16px; }
+.talk .did i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
+.talk b { color: var(--text); font-weight: 500; }
+.talk.armed > * { opacity: 0; transform: translateY(8px); }
+.talk.armed > .in { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s var(--out); }
+.talk .typing::after { content: ""; display: inline-block; width: 1.5px; height: 1.1em; margin-left: 3px; vertical-align: -0.18em; background: var(--load);
+  animation: caret 1s steps(2, jump-none) infinite; }
+@keyframes caret { to { opacity: 0; } }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 44px; }
+.step { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 28px 28px 0; display: flex; flex-direction: column;
+  transition: border-color .15s ease; }
+.step:hover { border-color: var(--line2); }
+.step h3 { margin-top: 18px; }
+.step > p { color: var(--muted); margin-top: 8px; font-size: 16px; }
+.ui { margin-top: auto; border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--bg); padding: 16px 18px 18px;
+  font-size: 14.5px; min-height: 172px; }
+.step .ui { margin-top: 28px; }
+.ui-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.ui-row + .ui-row { border-top: 1px solid var(--line); }
+.ui-row b { font-weight: 500; }
+.ui-row .r { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-row .plus { color: var(--ok); }
+.ui-row time { font: 13px/1 var(--mono); color: var(--muted); }
+.tick { flex: none; width: 17px; height: 17px; border-radius: 50%; background: var(--ok); position: relative; }
+.tick::after { content: ""; position: absolute; left: 6px; top: 3.5px; width: 4px; height: 7.5px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.mini-switch { flex: none; width: 38px; height: 22px; border-radius: 11px; background: var(--load); position: relative; }
+.mini-switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--load-ink); }
+
+.two { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; margin-top: 16px; align-items: stretch; }
+.shot { border: 1px solid var(--line2); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.shot img { width: 100%; }
+.two .shot { display: flex; align-items: center; }
+.calc { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 30px; display: flex; flex-direction: column; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.chip { font: 500 13.5px/1 var(--font); padding: 9px 13px; border-radius: 99px; border: 1px solid var(--line2); cursor: pointer; background: transparent;
+  color: var(--text); transition: transform .12s ease, background-color .2s ease, border-color .2s ease; }
+.chip:hover { border-color: var(--text); }
+.chip:active { transform: scale(0.96); }
+.chip[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.calc label { display: block; margin-top: 26px; font-size: 14.5px; color: var(--muted); }
+.calc label b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--load); height: 24px; }
+.calc .big { font-size: clamp(52px, 5.6vw, 76px); font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--load);
+  font-variant-numeric: tabular-nums; margin-top: auto; padding-top: 30px; }
+.calc .per { margin-top: 6px; }
+.calc .small { margin-top: 14px; }
+
+.chain-demo { margin-top: 64px; border: 1px solid var(--line2); border-radius: 6px; background: var(--panel); padding: 30px; }
+.cd-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.cd-head b { font-size: 18px; font-weight: 500; font-family: var(--mono); letter-spacing: -0.02em; }
+.cd-head span { color: var(--muted); font-size: 14.5px; }
+.cd-head .cd-bill { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--text); }
+.cd-bar { position: relative; height: 8px; border-radius: 4px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); margin: 22px 0 10px; overflow: hidden; }
+.cd-bar i { position: absolute; top: 0; bottom: 0; left: 0; }
+.cd-bar .f1 { background: var(--text); } .cd-bar .f2 { background: var(--muted); } .cd-bar .f3 { background: var(--load); }
+.cd-ticks { position: relative; height: 12px; }
+.cd-ticks i { position: absolute; top: 0; width: 1px; height: 6px; background: var(--line2); }
+.cd-status { min-height: 27px; margin-top: 2px; }
+.cd-gpus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.cd-gpu { border-radius: 6px; background: var(--bg); padding: 16px 18px; border: 1px solid var(--line); transition: border-color .3s ease; }
+.cd-gpu.on { border-color: var(--load); }
+.cd-gpu b { display: block; font-weight: 500; }
+.cd-gpu span { font-size: 14.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.cd-gpu span i { width: 6px; height: 6px; border-radius: 50%; background: var(--line2); flex: none; }
+.cd-gpu.on span i { background: var(--load); }
+
+.cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.cells > div { padding: 28px; background: var(--panel); }
+.cells > div + div { border-left: 1px solid var(--line); }
+.cells p { color: var(--muted); margin-top: 8px; font-size: 16px; }
+.cells ul { margin-top: 12px; }
+.cells li { padding: 11px 0 11px 27px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15.5px; line-height: 1.45; position: relative; }
+.cells li::before { content: ""; position: absolute; left: 2px; top: 16px; width: 5px; height: 9px; border: solid var(--ok); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.gpus + .small + .cells { margin-top: 40px; }
+
+.rent { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 16px; margin-top: 64px; align-items: start; }
+.rsteps { display: flex; flex-direction: column; gap: 8px; }
+.rstep { text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; background: transparent;
+  padding: 22px 24px 24px; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 16px; transition: background-color .25s ease, border-color .25s ease; }
+.rstep:hover { background: var(--panel); }
+.rstep .num { color: var(--muted); transition: color .25s ease; }
+.rstep h3 { align-self: center; }
+.rstep p { grid-column: 2; color: var(--muted); font-size: 16px; }
+.rstep[aria-selected=true] { background: var(--panel); border-color: var(--line2); }
+.rstep[aria-selected=true] .num { color: var(--load); }
+.stage-view { position: relative; aspect-ratio: 980 / 640; overflow: hidden; background: var(--bg); }
+.stage-view img { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 0 0; transition: transform .9s var(--out); }
+.rent[data-step="1"] .sv-rent { transform: translate(0, -40%) scale(1.4); }
+.rent[data-step="2"] .sv-rent, .rent[data-step="3"] .sv-rent { transform: translate(-40%, -30%) scale(1.4); }
+.stage-view .sv-jobs { clip-path: inset(100% 0 0 0); transition: clip-path .8s var(--out); }
+.rent[data-step="3"] .sv-jobs { clip-path: inset(0); }
+
+.limit { margin-top: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 32px; display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+.limit p { color: var(--muted); margin-top: 10px; }
+.limit .warn { color: var(--text); margin-top: 14px; padding-left: 16px; border-left: 1px solid var(--load); }
+.lbar + .lbar { margin-top: 26px; }
+.lbar b { font-weight: 500; font-size: 15.5px; }
+.lbar .track { display: flex; height: 22px; border-radius: 4px; overflow: hidden; margin-top: 10px; border: 1px solid var(--line2); }
+.lbar .ran { background: var(--load); }
+.lbar .free { flex: 1; background: repeating-linear-gradient(135deg, transparent 0 7px, var(--line) 7px 8px); }
+.lbar .legend { display: flex; justify-content: space-between; gap: 16px; font-size: 14.5px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.lbar .legend span:first-child { color: var(--text); }
+
+.honest { margin-top: 16px; padding: 24px 28px; border: 1px solid var(--line2); border-radius: 6px; color: var(--muted); }
+.honest b { font-weight: 500; color: var(--text); }
+.gpus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 64px; }
+.gpu { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 24px 26px; transition: border-color .15s ease; }
+.gpu:hover { border-color: var(--line2); }
+.gpu-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 28px; }
+.gpu .vram { font: 12.5px/1 var(--mono); color: var(--muted); border: 1px solid var(--line2); border-radius: 99px; padding: 5px 9px; }
+.avail { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.avail[hidden] { display: none; }
+.avail::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--line2); }
+.avail[data-s=free] { color: var(--ok); }
+.avail[data-s=free]::before { background: var(--ok); }
+.avail[data-s=busy]::before { background: var(--load); }
+.gpu .price { margin-top: 24px; display: flex; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+.gpu .price b { font-size: 38px; font-weight: 300; letter-spacing: -0.035em; line-height: 1; }
+.gpu .price span { font-size: 14.5px; color: var(--muted); }
+.gpu-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; padding-top: 16px;
+  border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gpu-foot b { color: var(--ok); font-weight: 500; }
+.gpus + .small { margin-top: 14px; }
+.gpu .mk { display: flex; align-items: center; gap: 12px; margin-top: 14px; min-height: 26px; font-size: 13.5px; color: var(--muted);
+  font-variant-numeric: tabular-nums; }
+.gpu .mk[hidden] { display: none; }
+.gpu .mk s { text-decoration-color: var(--line2); }
+.gpu .mk [data-d=down] { color: var(--ok); }
+.gpu .mk [data-d=up] { color: var(--text); }
+.spark { flex: none; overflow: visible; }
+.spark polyline { fill: none; stroke: var(--load); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: var(--load); }
+.live-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 26px; font-size: 14.5px; color: var(--muted);
+  font-variant-numeric: tabular-nums; }
+.live-line[hidden] { display: none; }
+.live-line b { color: var(--text); font-weight: 500; }
+.cmp caption .live-dot { display: inline-block; margin-right: 9px; vertical-align: 1px; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: live-dot 1.8s ease-in-out infinite; }
+@keyframes live-dot { 50% { opacity: .3; } }
+.tick { animation: tick 1.1s var(--out); }
+@keyframes tick { 0% { color: var(--text); } }
+@media (prefers-reduced-motion: reduce) { .live-dot, .tick { animation: none; } }
+
+.faq { margin-top: 48px; max-width: 860px; }
+details { border-bottom: 1px solid var(--line); }
+details:first-child { border-top: 1px solid var(--line2); }
+summary { cursor: pointer; list-style: none; padding: 24px 44px 24px 0; font-weight: 400; font-size: 20px; letter-spacing: -0.014em; position: relative; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; position: absolute; right: 8px; top: 29px; width: 8px; height: 8px; border-right: 1.5px solid var(--load);
+  border-bottom: 1.5px solid var(--load); transform: rotate(45deg); transition: transform .25s ease; }
+details[open] summary::after { transform: translateY(5px) rotate(225deg); }
+details p { padding: 0 44px 26px 0; color: var(--muted); max-width: 64ch; }
+@supports selector(::details-content) {
+  .faq { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: hidden; transition: block-size .35s var(--out), content-visibility .35s allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+}
+
+.final { text-align: center; padding: 152px 0; }
+.final h2, .final .lead { margin-left: auto; margin-right: auto; }
+.final .cta { justify-content: center; }
+.final .note { max-width: 560px; margin: 18px auto 0; color: var(--muted); min-height: 22px; }
+footer { padding: 36px 0 48px; font-size: 14px; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); }
+footer .row { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+footer .row .brand { color: var(--text); margin-right: auto; font-size: 17px; }
+footer .row a:not(.brand) { text-decoration: none; }
+footer .row a:not(.brand):hover { color: var(--text); }
+footer p + p { margin-top: 6px; }
+
+@media (max-width: 940px) {
+  .wrap { padding: 0 20px; }
+  .band { padding: 88px 0; }
+  .band.tight { padding: 72px 0; }
+  .nav ul { display: none; }
+  .nav .btn { margin-left: auto; }
+  .hero { padding-top: 64px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 36px; padding-bottom: 72px; }
+  .app { margin-top: 44px; }
+  .app-body, .steps, .two, .rent, .limit, .cells, .ai, .split, .ways { grid-template-columns: minmax(0, 1fr); }
+  .adv { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 48px; }
+  .adv li:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
+  .adv li:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--line); }
+  .adv li { padding-right: 24px; }
+  .gpus { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ways { margin-top: 40px; }
+  .sub { margin-top: 72px; }
+  .runs .wrap { gap: 14px; }
+  .app-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 20px 26px; }
+  #load { height: 120px; }
+  .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .readout > div { padding: 14px 20px 18px; }
+  .readout > :last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+  .chain-demo, .rent, .gpus, .split, .ai { margin-top: 44px; }
+  .cells > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .cd-gpus { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .cd-gpu { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .cd-head .cd-bill { margin-left: 0; width: 100%; }
+  .chain-demo, .calc, .limit { padding: 24px 20px; }
+  .limit { gap: 28px; }
+  .final { padding: 96px 0; }
+}
+@media (max-width: 560px) {
+  .gpus, .adv { grid-template-columns: minmax(0, 1fr); }
+  .adv li, .adv li:nth-child(even) { padding: 28px 0 30px; border-left: 0; }
+  .runs-label { display: none; }
+}
+.help-btn { position: fixed; right: 24px; bottom: 24px; z-index: 60; font: 500 15px/1 var(--font); letter-spacing: 0.01em; padding: 15px 22px;
+  border-radius: 99px; border: 1px solid var(--text); background: var(--text); color: var(--bg); cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); transition: transform .12s ease, background-color .2s ease, border-color .2s ease; }
+.help-btn:hover { background: var(--load); border-color: var(--load); color: var(--load-ink); }
+.help-btn:active { transform: scale(0.97); }
+.help { position: fixed; right: 24px; bottom: 24px; z-index: 61; width: 384px; max-width: calc(100vw - 24px); height: 560px; max-height: calc(100dvh - 48px);
+  display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line2); border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6); overflow: hidden; animation: help-in .22s var(--out); }
+.help[hidden] { display: none; }
+@keyframes help-in { from { opacity: 0; transform: translateY(10px); } }
+.help-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px 20px; border-bottom: 1px solid var(--line); }
+.help-head h3 { flex: 1; font-size: 19px; font-weight: 400; }
+.help-head h3 em { font-family: var(--serif); font-style: italic; color: var(--load); font-size: 1.05em; }
+.help-x { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line2); background: transparent; color: var(--text); font-size: 18px;
+  line-height: 1; cursor: pointer; }
+.help-x:hover { border-color: var(--text); }
+.help-log { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 6px; display: flex; flex-direction: column; gap: 10px; }
+.help-msg { max-width: 88%; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.help-msg.me { align-self: flex-end; background: var(--panel2); border: 1px solid var(--line2); border-radius: 14px 14px 4px 14px; padding: 9px 14px; }
+.help-msg.bot { align-self: flex-start; color: var(--text); }
+.help-msg.wait { color: var(--muted); }
+.help-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 20px 4px; }
+.help-chips[hidden] { display: none; }
+.help-chips button { font: 400 14px/1.3 var(--font); text-align: left; padding: 9px 14px; border-radius: 99px; border: 1px solid var(--line2);
+  background: transparent; color: var(--text); cursor: pointer; }
+.help-chips button:hover { border-color: var(--load); color: var(--load); }
+.help-form { display: flex; gap: 8px; padding: 12px 16px 10px; border-top: 1px solid var(--line); }
+.help-form input { flex: 1; min-width: 0; font: 400 15px/1.2 var(--font); color: var(--text); background: var(--bg); border: 1px solid var(--line2);
+  border-radius: 99px; padding: 12px 16px; }
+.help-form input:focus { outline: none; border-color: var(--load); }
+.help-form button { font: 500 14.5px/1 var(--font); padding: 0 18px; border-radius: 99px; border: 1px solid var(--text); background: var(--text);
+  color: var(--bg); cursor: pointer; }
+.help-form button:disabled { opacity: .45; cursor: default; }
+.help-note { font-size: 12px; line-height: 1.4; color: var(--muted); padding: 0 20px 14px; }
+@media (max-width: 560px) {
+  .help-btn { right: 14px; bottom: 14px; padding: 13px 18px; }
+  .help { right: 12px; left: 12px; bottom: 12px; width: auto; max-width: none; height: calc(100dvh - 24px); max-height: 620px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>GPUShare</a>
+    <ul>
+      <li><a href="#why">Why rent here</a></li>
+      <li><a href="#rent">How it works</a></li>
+      <li><a href="#ai">Your AI</a></li>
+      <li><a href="#pricing">Prices</a></li>
+      <li><a href="#earn">Earn</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#faq">Questions</a></li>
+    </ul>
+    <a class="btn white small-btn" href="https://github.com/e1caro/gpushare-site/releases/latest/download/GPUShare-windows.zip">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero gridbg" id="hero">
+  <div class="wrap">
+    <h1>GPU power for <em>less than the market.</em></h1>
+    <div class="hero-grid">
+      <div>
+        <p class="lead">GPUShare cards are home PCs that their owners leave on. There is no data centre to pay for and no hardware to buy, so every model costs about 5 % less than the usual marketplace price.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/e1caro/gpushare-site/releases/latest/download/GPUShare-windows.zip">Download for Windows</a>
+          <a class="btn line" href="#pricing">See all prices</a>
+        </div>
+        <p class="small dl-meta">Early access. Free. Windows 10 or 11, 150 MB. Renting works on any PC; earning needs an NVIDIA card.</p>
+      </div>
+      <table class="cmp">
+        <caption id="cmp-note">Usual prices on GPU marketplaces on 6 December 2026, per hour of running.</caption>
+        <thead><tr><th scope="col">GPU model</th><th scope="col">Usual market</th><th scope="col">GPUShare</th></tr></thead>
+        <tbody>
+          <tr><td>RTX 5090</td><td>0.68 €</td><td>0.65 €</td></tr>
+          <tr><td>RTX 4090</td><td>0.45 €</td><td>0.43 €</td></tr>
+          <tr><td>RTX 3090</td><td>0.21 €</td><td>0.20 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="runs" id="runs">
+    <div class="wrap">
+      <span class="runs-label" id="runs-label">Renters run</span>
+      <div class="runs-view">
+        <ul class="runs-track" id="runs-track" aria-labelledby="runs-label">
+          <li>Model training</li><li>Fine-tuning</li><li>Batch inference</li><li>Image generation</li><li>3D rendering</li>
+          <li>Video upscaling</li><li>Speech to text</li><li>Simulations</li><li>Parameter sweeps</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <h2>Six reasons to run your job <em>here.</em></h2>
+    <ol class="adv">
+      <li><span class="num">1</span><h3>Faster when more cards are online</h3><p>A job made of separate pieces is shared out over the free cards of your model, up to ten at once.</p></li>
+      <li><span class="num">2</span><h3>You pay for work done, not for the clock</h3><p>The bill counts compute units: one unit is one hour of the card at full speed. Waiting in line, moving between cards and a card that slows down to stay cool add nothing.</p></li>
+      <li><span class="num">3</span><h3>Your limit is the most you can pay</h3><p>Nothing is taken when you order. You set the most hours a job may use, and it can never cost more than that.</p></li>
+      <li><span class="num">4</span><h3>A lost card does not lose your job</h3><p>If a PC leaves, the job continues on the next free card of the same model from its last save point.</p></li>
+      <li><span class="num">5</span><h3>You see how far it is, and keep what it saved</h3><p>A progress bar follows each job in the app. Save points are copied to your PC, so a job you stop is not lost.</p></li>
+      <li><span class="num">6</span><h3>Nothing to type</h3><p>Three choices in the app: a model, a folder and a limit. Or ask Claude, ChatGPT or Gemini to run it for you.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band tight" id="ways">
+  <div class="wrap">
+    <h2>One program. <em>Three ways to use it.</em></h2>
+    <p class="lead">The same account earns, rents and takes orders from your AI.</p>
+    <div class="ways">
+      <a class="way" href="#rent"><h3>Rent a GPU</h3><p>From a folder on your PC to a card of the model you pick.</p><span class="go">How renting works</span></a>
+      <a class="way" href="#ai"><h3>Let your AI rent it</h3><p>Claude, ChatGPT or Gemini start the job from a chat.</p><span class="go">How the AI link works</span></a>
+      <a class="way" href="#earn"><h3>Earn with your GPU</h3><p>Your card works for other people while you are away from the PC.</p><span class="go">How earning works</span></a>
+    </div>
+  </div>
+</section>
+<section class="band" id="rent">
+  <div class="wrap">
+    <h2>Pick a GPU model <em>and a time limit.</em></h2>
+    <p class="lead">From your folder to your results in three steps.</p>
+    <div class="rent" id="story" data-step="1">
+      <div class="rsteps" role="tablist" aria-label="How renting works">
+        <button class="rstep" type="button" role="tab" aria-selected="true" aria-controls="stage"><span class="num">1</span><h3>Pick a model and a limit</h3><p>Tap a GPU model and set the most hours the job may use. Every free card of that model can take it.</p></button>
+        <button class="rstep" type="button" role="tab" aria-selected="false" aria-controls="stage"><span class="num">2</span><h3>Choose your job folder</h3><p>Point at the folder on your PC, tap the file that starts it and tap what it needs: Python, PyTorch or TensorFlow.</p></button>
+        <button class="rstep" type="button" role="tab" aria-selected="false" aria-controls="stage"><span class="num">3</span><h3>Press Run job</h3><p>A progress bar follows the job in the Jobs tab. When it ends, press Get results and the output is saved on your PC.</p></button>
+      </div>
+      <figure class="shot" id="stage" role="tabpanel">
+        <div class="stage-view">
+          <img class="sv-rent" src="img/app-rent.png" width="1960" height="1280" loading="lazy" alt="The Rent tab: a list of GPU models with prices, a job folder, the file that starts it, and a Run job button.">
+          <img class="sv-jobs" src="img/app-jobs.png" width="1960" height="1280" loading="lazy" alt="The Jobs tab: a job that started on one GPU, lost it, and is now running on a third, with time used and money paid so far.">
+        </div>
+      </figure>
+    </div>
+
+    <div class="limit">
+      <div>
+        <h3>What a limit of three hours costs</h3>
+        <p class="warn">A job that never ends by itself runs until the limit, and you pay all of it. Its last save point and its output are kept. Set the limit you are willing to pay.</p>
+      </div>
+      <div role="img" aria-label="Two examples with a limit of three hours. A job that finishes after 2 hours 5 minutes pays 2 hours 5 minutes. A job that never ends is stopped at 3 hours and pays 3 hours.">
+        <div class="lbar"><b>The job finishes by itself</b>
+          <div class="track"><i class="ran" style="width:69.4%"></i><i class="free"></i></div>
+          <div class="legend"><span>Ran 2 h 5 min: you pay 2 h 5 min</span><span>55 min never charged</span></div></div>
+        <div class="lbar"><b>The job never ends</b>
+          <div class="track"><i class="ran" style="width:100%"></i></div>
+          <div class="legend"><span>Stopped at the limit: you pay all 3 h</span><span>Limit 3 h</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="chain">
+  <div class="wrap">
+    <h2>A job keeps going <em>when a GPU leaves.</em></h2>
+    <p class="lead">Home PCs come and go. Here is one job crossing three of them.</p>
+
+    <div class="chain-demo" id="demo" role="img" aria-label="Animation: a job with a limit of three hours runs on a first seller's GPU, moves to a second when the owner comes back, moves to a third when the second goes offline, and finishes after about two hours. Only the time it ran is paid.">
+      <div class="cd-head"><b>training-run</b><span>RTX 4090, limit 3 h</span><span class="cd-bill" id="cd-bill">Paid 0 min</span></div>
+      <div class="cd-bar"><i class="f1" id="f1"></i><i class="f2" id="f2"></i><i class="f3" id="f3"></i></div>
+      <div class="cd-ticks" id="cd-ticks"></div>
+      <div class="cd-status" id="cd-status">Waiting for a free RTX 4090</div>
+      <div class="cd-gpus">
+        <div class="cd-gpu" id="g1"><b>Seller PC 1</b><span><i></i><span id="s1">Free</span></span></div>
+        <div class="cd-gpu" id="g2"><b>Seller PC 2</b><span><i></i><span id="s2">Free</span></span></div>
+        <div class="cd-gpu" id="g3"><b>Seller PC 3</b><span><i></i><span id="s3">Free</span></span></div>
+      </div>
+    </div>
+
+    <div class="cells">
+      <div><h3>The job saves as it goes</h3><p>A job made for GPUShare writes a save point every few minutes. Each one is stored the moment it is written.</p></div>
+      <div><h3>Save points reach your PC too</h3><p>The app copies the latest one into your GPUShare folder. Stop a job and you keep it, together with the results written so far.</p></div>
+      <div><h3>A job without save points still runs</h3><p>It starts again from the beginning if its card leaves.</p></div>
+    </div>
+  </div>
+</section>
+<section class="band" id="split">
+  <div class="wrap">
+    <h2>Ten hours of work, <em>back in about one.</em></h2>
+    <p class="lead">A sweep, a batch of inputs or a set of seeds: each card takes its share of the pieces, and all of them run at the same time.</p>
+    <div class="split">
+      <div class="ai-how">
+        <div><h3>Same price, less waiting</h3><p>Ten cards for one hour cost the same as one card for ten hours. You pay each card only while it runs.</p></div>
+        <div><h3>Each part keeps its progress</h3><p>Every part saves as it goes. If one card leaves, only that part moves to the next free card; the others keep running.</p></div>
+        <div><h3>One result folder</h3><p>Each part's files come back in its own folder. An optional last step can merge them for you.</p></div>
+      </div>
+      <div class="race" role="img" aria-label="Example: forty simulations take ten hours on one RTX 4090, or about one hour on ten RTX 4090 cards at once, for the same 4.30 euro.">
+        <div class="one"><h3>One RTX 4090 <span>10 h</span></h3><div class="ln"><i></i></div></div>
+        <div class="ten"><h3>Ten RTX 4090 at once <span>about 1 h</span></h3>
+          <div class="ln"><i></i></div><div class="ln"><i></i></div><div class="ln"><i></i></div><div class="ln"><i></i></div><div class="ln"><i></i></div>
+          <div class="ln"><i></i></div><div class="ln"><i></i></div><div class="ln"><i></i></div><div class="ln"><i></i></div><div class="ln"><i></i></div></div>
+        <div class="foot">Forty simulations, <b>4.30 €</b> either way. The split version is back about nine hours sooner.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="ai">
+  <div class="wrap">
+    <h2>Or ask your AI <em>to run it.</em></h2>
+    <p class="lead">Connect Claude, ChatGPT, Gemini or another AI to your account once. Then say what you want in a chat, and the AI sends the job, follows it and brings back the results.</p>
+    <div class="ai">
+      <div class="ai-how">
+        <div><h3>One private link</h3><p>In the app, open Account and press Create my AI link. Paste the link into your AI's connector settings. Keep it private: whoever has it can start jobs with your balance.</p></div>
+        <div><h3>You set the limit</h3><p>You choose the most an AI may spend on one job. It can never spend more than your balance, and you can turn the link off with one click.</p></div>
+        <div><h3>Same jobs, same rules</h3><p>Jobs sent by an AI show in your Jobs tab, move between cards the same way and cost the same.</p></div>
+        <div class="ai-names" aria-label="Works with"><span>Claude</span><span>ChatGPT</span><span>Gemini</span><span>Any AI with MCP</span></div>
+      </div>
+      <div class="talk" role="img" aria-label="Example chat. You ask the AI to train a model on an RTX 4090 for at most two hours. The AI sends the job to GPUShare, reports that it finished in 1 hour 12 minutes for 0.52 euro, and gives the results.">
+        <p class="you">Train this model on a GPUShare RTX 4090. Two hours at most.</p>
+        <div class="did"><i></i>GPUShare: job sent, limit 2 h, at most 0.86 €</div>
+        <p class="bot">The job is running on an RTX 4090. I will check on it.</p>
+        <div class="did"><i></i>GPUShare: job finished</div>
+        <p class="bot">Done in <b>1 h 12 min</b>, cost <b>0.52 €</b>. Final accuracy is 94.1 %. The trained model and the log are ready to download.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band" id="pricing">
+  <div class="wrap">
+    <h2>One price <em>per model.</em></h2>
+    <p class="lead">Prices follow the market. Every ten minutes GPUShare reads what each model costs on public GPU marketplaces and stays 5 % under it. A job keeps the price it started with.</p>
+    <p class="live-line" id="live-line" hidden><span class="live-dot"></span><b>Live market</b><span id="live-when"></span></p>
+    <div class="gpus" id="gpu-cards"></div>
+    <p class="small"><span id="live-note"></span> A price is for one compute unit: one hour of the card at full speed. Other NVIDIA cards are welcome at <span id="other-price">0.07 €</span> per unit. What your own card earns also pays for the hours you rent.</p>
+  </div>
+</section>
+<section class="band earn" id="earn" data-on="false">
+  <div class="wrap">
+    <h2 class="earn-title" aria-live="polite">Your GPU <em id="h1-state">is idle.</em></h2>
+    <p class="lead">One button shares your graphics card while you are away. You keep 90 % of what renters pay. The first time, the program sets up its safe sandbox by itself, in about ten minutes.</p>
+    <div class="app">
+      <div class="winbar" aria-hidden="true"><i></i><i></i><i></i><span>GPUShare</span></div>
+      <div class="app-body">
+        <div class="app-side">
+          <div class="card-name"><b>RTX 4090</b><span>24 GB, speed test passed</span></div>
+          <div class="flip">
+            <button class="switch" id="switch" type="button" role="switch" aria-checked="false" aria-labelledby="sw-title"><i></i></button>
+            <div><b id="sw-title">Start sharing</b><span id="sw-note">Try it. This is all an owner does.</span></div>
+          </div>
+        </div>
+        <div class="app-main">
+          <canvas id="load" aria-hidden="true"></canvas>
+          <dl class="readout">
+            <div><dt>GPU load</dt><dd id="r-load">1 %</dd></div>
+            <div><dt>Earning per hour</dt><dd id="r-rate">0.00 €</dd></div>
+            <div><dt>Earned since you started</dt><dd id="r-total">0.0000 €</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <h3 class="sub">Three steps from idle card to income.</h3>
+    <p class="lead">You need a gaming PC and nothing else. The app does the technical part.</p>
+    <ol class="steps">
+      <li class="step"><span class="num">1</span><h3>Open the app</h3><p>GPUShare finds your card, tests its speed and sets the price.</p>
+        <div class="ui" aria-hidden="true">
+          <div class="ui-row"><b>RTX 4070</b><span class="r">12 GB</span></div>
+          <div class="ui-row"><i class="tick"></i>Card found</div>
+          <div class="ui-row"><i class="tick"></i>Speed test passed</div>
+          <div class="ui-row"><i class="tick"></i>Price set<span class="r">0.15 € per hour</span></div>
+        </div></li>
+      <li class="step"><span class="num">2</span><h3>Press Start sharing</h3><p>Touch the mouse or keyboard and the running job saves and leaves within seconds.</p>
+        <div class="ui" aria-hidden="true">
+          <div class="ui-row"><i class="mini-switch"></i><b>Sharing</b><span class="r">Waiting for a job</span></div>
+          <div class="ui-row"><i class="tick"></i>Give the GPU back when I use the PC</div>
+          <div class="ui-row"><i class="tick"></i>Sandbox ready</div>
+        </div></li>
+      <li class="step"><span class="num">3</span><h3>Get paid at every save point</h3><p>Jobs save every ten minutes. Each save point adds the work done to your balance, and the app shows when the next one comes.</p>
+        <div class="ui" aria-hidden="true">
+          <div class="ui-row"><time>14:02</time>Job 41 ran 1 h 12 min<span class="r plus">+0.17 €</span></div>
+          <div class="ui-row"><time>11:47</time>Job 38 ran 47 min<span class="r plus">+0.11 €</span></div>
+          <div class="ui-row"><time>08:15</time>Job 35 ran 2 h 30 min<span class="r plus">+0.36 €</span></div>
+          <div class="ui-row"><b>Today</b><span class="r">0.64 €</span></div>
+        </div></li>
+    </ol>
+    <div class="two">
+      <figure class="shot">
+        <img src="img/app-start.png" width="1960" height="1280" loading="lazy" alt="The Earn tab before sharing: the detected RTX 4060 Laptop card, its price per hour, and one Start sharing button.">
+      </figure>
+      <div class="calc" id="calc">
+        <h3>What could your card earn?</h3>
+        <div class="chips" id="calc-chips" role="group" aria-label="GPU model"></div>
+        <label for="calc-hours">Hours rented per day: <b id="calc-h">8</b></label>
+        <input type="range" id="calc-hours" min="1" max="24" step="1" value="8">
+        <div class="big" id="calc-eur">0 €</div>
+        <div class="per">per month, after the 10 % fee</div>
+        <p class="small">An estimate, not a promise. It assumes a renter is using your card for those hours. Hours nobody rents earn nothing, and electricity is yours to pay.</p>
+      </div>
+    </div>
+    <p class="small demo-note">The numbers in the three steps and in the panel above are examples at today's prices.</p>
+  </div>
+</section>
+<section class="band" id="security">
+  <div class="wrap">
+    <h2>Built for strangers <em>who do not trust each other.</em></h2>
+    <p class="lead">Each side is protected by design, and we say where the limits are.</p>
+    <div class="cells" style="margin-top:64px">
+      <div><h3>Your PC</h3><ul>
+        <li>Jobs run in a locked container inside a virtual machine.</li>
+        <li>Jobs cannot reach your files, and an automated test confirms it.</li>
+        <li>A job has internet only if the renter turns it on.</li>
+        <li>The app only makes outgoing connections, so it opens no ports on your PC.</li></ul></div>
+      <div><h3>Your job</h3><ul>
+        <li>Only the one GPU running your job at that moment can fetch its files.</li>
+        <li>Save points are stored centrally and copied to your PC, so neither a vanished card nor a stopped job takes your progress with it.</li>
+        <li>Other renters cannot see your orders or results.</li></ul></div>
+      <div><h3>Your money</h3><ul>
+        <li>You pay per compute unit of work, capped by real elapsed time. A seller cannot bill more than what passed.</li>
+        <li>Work is charged at each save point, every ten minutes, and when the job ends. Work lost because a card left is never charged.</li>
+        <li>GPUShare keeps 10 % of what a renter pays. The owner of the card gets the rest, and nothing else is charged.</li>
+        <li>Every movement of money is kept in a ledger you can read in the app.</li></ul></div>
+    </div>
+    <p class="honest"><b>What we do not promise yet.</b> The owner of a PC has full control of that machine and could inspect a job while it runs there. During early access, do not send secrets or private data.</p>
+  </div>
+</section>
+<section class="band" id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Will sharing slow down my games or my work?</summary><p>Not with "Give the GPU back when I use the PC" turned on. A job comes back only after the PC has been idle for a minute.</p></details>
+      <details><summary>What if my card gets hot?</summary><p>A heat guard watches every job. When the card reaches 83 °C it slows the job down until the card has cooled, then gives the speed back. Renters pay for the work done, not for the clock, so nobody pays for the rest.</p></details>
+      <details><summary>When is a job charged and paid?</summary><p>At each save point, every ten minutes, and when the job ends. If a card goes away before the next save point, the job continues on another card from the last one: the renter is not charged for the lost work and the owner of that card is not paid for it. The app shows the owner when the next save point comes.</p></details>
+      <details><summary>Which cards can I share?</summary><p>NVIDIA cards on Windows 10 or 11 with a current driver. GPUShare detects the model and memory, then runs a short speed test so a card cannot claim to be something it is not.</p></details>
+      <details><summary>What can I run as a renter?</summary><p>Any job that runs to completion on an NVIDIA card. GPUShare is not for servers that must answer requests around the clock.</p></details>
+      <details><summary>How do I split a job over several GPUs?</summary><p>Put the pieces in one folder of your job and choose Share out that folder in the app. Each card gets only its share of the files and runs your program on them, with no change to your code, and each card may run up to the hours you set. Cards that talk to each other during one calculation, as in multi-GPU training, are not supported: home internet is too slow for that.</p></details>
+      <details><summary>What if no card of my model is free?</summary><p>Your job waits in line and starts by itself as soon as one is. You can cancel at any moment.</p></details>
+      <details><summary>How do I get my earnings out?</summary><p>During early access they stay in your balance, where they pay for the hours you rent. Payouts to a bank account open with the public launch.</p></details>
+    </div>
+  </div>
+</section>
+<section class="band final gridbg" id="access">
+  <div class="wrap">
+    <h2>Run your first job <em>for less.</em></h2>
+    <p class="lead">Download the program and create your account. During the test phase a new account starts with free test credit and fills with what your card earns; paying in with a card comes later.</p>
+    <div class="cta"><a class="btn" href="https://github.com/e1caro/gpushare-site/releases/latest/download/GPUShare-windows.zip">Download for Windows</a><a class="btn line" href="#pricing">See prices</a></div>
+    <p class="small note">Unzip the folder and open GPUShare.exe. The program is new and not signed yet, so Windows may say it protected your PC: click More info, then Run anyway.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row"><span class="brand"><i></i>GPUShare</span><a href="#why">Why rent here</a><a href="#rent">How it works</a><a href="#pricing">Prices</a><a href="#earn">Earn</a><a href="#security">Security</a><a href="#faq">Questions</a></div>
+    <p>GPUShare is in early access. Features, prices and availability can change before the public launch. Earnings shown on this page are estimates.</p>
+    <p>GPUShare is an independent project and is not affiliated with NVIDIA. NVIDIA, GeForce and RTX are trademarks of NVIDIA Corporation.</p>
+  </div>
+</footer>
+
+<button class="help-btn" id="help-btn" type="button" aria-expanded="false" aria-controls="help">Ask a question</button>
+<section class="help" id="help" role="dialog" aria-label="Quick questions" hidden>
+  <div class="help-head"><h3>Quick <em>questions</em></h3><button class="help-x" id="help-x" type="button" aria-label="Close">×</button></div>
+  <div class="help-log" id="help-log" aria-live="polite"></div>
+  <div class="help-chips" id="help-chips"></div>
+  <form class="help-form" id="help-form"><input id="help-q" type="text" maxlength="500" placeholder="Type your question" aria-label="Your question" autocomplete="off"><button type="submit" id="help-send">Send</button></form>
+  <p class="help-note">Short automatic answers. Questions are saved to improve them, so do not write keys, passwords or private data.</p>
+</section>
+
+<script>
+const SELLER_SHARE = 0.90;
+const PRICES = [["RTX 5090", 0.65], ["RTX 4090", 0.43], ["RTX 4080", 0.29], ["RTX 3090", 0.20], ["RTX 4070", 0.15],
+  ["RTX 3080", 0.15], ["RTX 4060", 0.09], ["RTX 3060", 0.07], ["RTX 4060 Laptop", 0.07]];
+const $ = s => document.querySelector(s);
+const eur = v => v.toFixed(2) + " €";
+const fine = v => (v < 0.1 ? v.toFixed(3) : v.toFixed(2)) + " €";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = k => 1 - Math.pow(1 - k, 3);
+
+const API = "https://api.gpushare.eu";
+const VRAM = { "RTX 5090": 32, "RTX 4090": 24, "RTX 4080": 16, "RTX 3090": 24, "RTX 4070": 12, "RTX 3080": 10, "RTX 4060": 8, "RTX 3060": 12, "RTX 4060 Laptop": 8 };
+
+$("#gpu-cards").innerHTML = PRICES.map(([m, p], i) => `<article class="gpu" data-m="${m}">
+  <div class="gpu-head"><h3>${m}</h3><span class="vram">${VRAM[m]} GB</span><span class="avail" hidden></span></div>
+  <div class="price"><b>${eur(p)}</b><span>per hour at full speed</span></div>
+  <div class="mk" hidden></div>
+  <div class="gpu-foot"><span>Owners earn <b>${fine(p * SELLER_SHARE)}</b></span><button class="chip" type="button" data-i="${i}">What could it earn?</button></div>
+</article>`).join("");
+
+/* live availability from the public /pools list; the cards stay as plain prices when it cannot be read */
+async function live() {
+  if (document.visibilityState !== "visible") return;
+  try {
+    const r = await fetch(API + "/pools", { cache: "no-store" });
+    if (!r.ok) return;
+    const pools = await r.json();
+    const online = Object.values(pools).some(p => p.free + p.busy + p.paused > 0);
+    document.querySelectorAll(".gpu").forEach(el => {
+      const p = pools[el.dataset.m], a = el.querySelector(".avail");
+      a.hidden = !online;
+      if (!online) return;
+      const free = p ? p.free : 0, busy = p ? p.busy : 0;
+      a.dataset.s = free ? "free" : busy ? "busy" : "none";
+      a.textContent = free ? free + " free now" : busy ? busy + " busy, jobs wait in line" : "None online";
+    });
+    $("#live-note").textContent = online ? "Availability is live and refreshes every minute."
+      : "No card is online at this moment: a job waits in line for free and starts when one is.";
+  } catch (e) {}
+}
+live(); setInterval(live, 60000);
+
+/* live prices: the server follows the market every ten minutes; the page shows its numbers and keeps the
+   recorded ones when they cannot be read */
+let MK = null;
+const perHour = v => v.toFixed(3) + " €";
+function sparkline(pts, w = 96, h = 26) {
+  if (!pts || pts.length < 2) return "";
+  const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), mid = (lo + hi) / 2, span = Math.max(hi - lo, mid * 0.04) || 1;
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  const xy = p => [((t1 > t0 ? (p[0] - t0) / (t1 - t0) : 0) * (w - 6) + 3).toFixed(1), (h / 2 - (p[1] - mid) / span * (h - 8)).toFixed(1)];
+  const end = xy(pts[pts.length - 1]);
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="GPUShare price over the last days: from ${perHour(lo / 100)} to ${perHour(hi / 100)}"><title>Last days: ${perHour(lo / 100)} to ${perHour(hi / 100)}</title><polyline points="${pts.map(p => xy(p).join(",")).join(" ")}"/><circle cx="${end[0]}" cy="${end[1]}" r="2.2"/></svg>`;
+}
+function setNum(el, text) {
+  if (el.textContent === text) return;
+  el.textContent = text;
+  if (el.dataset.live && !reduce) { el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); }
+  el.dataset.live = "1";
+}
+function liveWhen() {
+  if (!MK) return;
+  const s = Math.max(0, Date.now() / 1000 - MK.checked), left = Math.max(0, Math.round(MK.every_s - s));
+  const ago = s < 90 ? "just now" : Math.round(s / 60) + " min ago";
+  $("#live-when").textContent = `checked ${ago} · next check ${left ? "in " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : "now"}`;
+  $("#cmp-note").innerHTML = `<span class="live-dot"></span>Live. Usual price on GPU marketplaces per hour of running, checked ${ago}. GPUShare follows it and stays ${Math.round(MK.under * 100)} % under.`;
+}
+async function market() {
+  if (document.visibilityState !== "visible") return;
+  try {
+    const r = await fetch(API + "/market", { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.live) return;
+    MK = d;
+    const by = Object.fromEntries(d.models.map(m => [m.model, m]));
+    const before = PRICES[calcModel][1];
+    PRICES.forEach(row => { if (by[row[0]]) row[1] = by[row[0]].cents_per_hour / 100; });
+    document.querySelectorAll(".gpu").forEach(el => {
+      const m = by[el.dataset.m]; if (!m) return;
+      setNum(el.querySelector(".price b"), perHour(m.cents_per_hour / 100));
+      el.querySelector(".gpu-foot b").textContent = fine(m.cents_per_hour / 100 * d.seller_share);
+      const c = m.change, k = el.querySelector(".mk");
+      const move = c && c.pct ? ` · <span data-d="${c.pct > 0 ? "up" : "down"}">${c.pct > 0 ? "▲" : "▼"} ${Math.abs(c.pct).toFixed(1)} % in ${c.hours >= 23.5 ? "24 h" : Math.max(1, Math.round(c.hours)) + " h"}</span>` : "";
+      k.innerHTML = sparkline(m.trend) + `<span>market <s>${perHour(m.market_cents / 100)}</s>${move}</span>`;
+      k.hidden = false;
+    });
+    document.querySelectorAll(".cmp tbody tr").forEach(tr => {
+      const m = by[tr.cells[0].textContent]; if (!m) return;
+      setNum(tr.cells[1], perHour(m.market_cents / 100)); setNum(tr.cells[2], perHour(m.cents_per_hour / 100));
+    });
+    $("#other-price").textContent = fine(d.other_cents / 100);
+    $("#live-line").hidden = false;
+    liveWhen();
+    if (PRICES[calcModel][1] !== before) calc();
+  } catch (e) {}
+}
+setInterval(liveWhen, 1000); setInterval(market, 60000);
+
+/* hero switch: a GPU load graph like the one in Task Manager, flat while idle and busy while sharing */
+const hero = $("#earn"), cv = $("#load"), cx = cv.getContext("2d");
+const RATE = PRICES[1][1] * SELLER_SHARE, STEP = 6, BEAT = 120;
+let on = false, level = 0.015, samples = [], cw = 0, ch = 0, earned = 0, seen = true;
+function sizeGraph() {
+  const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  cw = r.width; ch = r.height; cv.width = Math.round(cw * d); cv.height = Math.round(ch * d); cx.setTransform(d, 0, 0, d, 0, 0);
+  const n = Math.ceil(cw / STEP) + 2;
+  while (samples.length < n) samples.unshift(0.015);
+  samples = samples.slice(-n);
+}
+function drawGraph() {
+  cx.clearRect(0, 0, cw, ch);
+  cx.strokeStyle = "rgba(239,234,220,0.08)"; cx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { const y = Math.round(ch * i / 4) + 0.5; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(cw, y); cx.stroke(); }
+  const top = 14, h = ch - top - 2, n = samples.length, x0 = cw - (n - 1) * STEP;
+  cx.beginPath();
+  samples.forEach((v, i) => { const x = x0 + i * STEP, y = top + h * (1 - v); if (i) cx.lineTo(x, y); else cx.moveTo(x, y); });
+  cx.strokeStyle = on ? "#c9a66b" : "#a8a393"; cx.lineWidth = 2; cx.lineJoin = "round"; cx.stroke();
+  cx.lineTo(cw, ch); cx.lineTo(x0, ch); cx.closePath();
+  cx.fillStyle = on ? "rgba(201,166,107,0.16)" : "rgba(168,163,147,0.07)"; cx.fill();
+}
+function beat() {
+  if (!seen) return;
+  level += ((on ? 0.95 : 0.015) - level) * 0.3;
+  const v = Math.min(0.995, Math.max(0.005, level + (Math.random() - 0.5) * (on ? 0.07 : 0.016)));
+  samples.push(v); samples.shift();
+  if (on) earned += RATE / 3600 * BEAT / 1000;
+  $("#r-load").textContent = Math.round(v * 100) + " %";
+  $("#r-total").textContent = earned.toFixed(4) + " €";
+  drawGraph();
+}
+function setOn(v) {
+  on = v; hero.dataset.on = v; $("#switch").setAttribute("aria-checked", v);
+  $("#h1-state").textContent = v ? "is earning." : "is idle.";
+  $("#sw-title").textContent = v ? "Sharing" : "Start sharing";
+  $("#sw-note").textContent = v ? "Flip it back and the GPU is yours again." : "Try it. This is all an owner does.";
+  $("#r-rate").textContent = eur(v ? RATE : 0);
+  if (reduce) { samples = samples.map(() => v ? 0.95 : 0.015); $("#r-load").textContent = v ? "95 %" : "1 %"; drawGraph(); }
+}
+$("#switch").onclick = () => setOn(!on);
+sizeGraph(); drawGraph();
+addEventListener("resize", () => { sizeGraph(); drawGraph(); });
+if (!reduce) {
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(cv);
+  setInterval(beat, BEAT);
+}
+
+let calcModel = 1, shown = 0, calcRaf = 0;
+function tween(to) {
+  cancelAnimationFrame(calcRaf);
+  const from = shown, t0 = performance.now(), out = $("#calc-eur");
+  if (reduce) { shown = to; out.textContent = to + " €"; return; }
+  const f = now => { const k = Math.min(1, (now - t0) / 380); shown = Math.round(from + (to - from) * ease(k)); out.textContent = shown + " €";
+    if (k < 1) calcRaf = requestAnimationFrame(f); };
+  calcRaf = requestAnimationFrame(f);
+}
+function calc() {
+  const h = Number($("#calc-hours").value);
+  $("#calc-h").textContent = h;
+  tween(Math.round(PRICES[calcModel][1] * SELLER_SHARE * h * 30));
+  document.querySelectorAll("#calc-chips .chip").forEach((c, i) => c.setAttribute("aria-pressed", i === calcModel));
+}
+$("#calc-chips").innerHTML = PRICES.map(([m], i) => `<button class="chip" type="button" data-i="${i}">${m}</button>`).join("");
+document.querySelectorAll("#calc-chips .chip").forEach(c => c.onclick = () => { calcModel = Number(c.dataset.i); calc(); });
+$("#calc-hours").oninput = calc;
+calc();
+market();
+document.querySelectorAll("#gpu-cards .chip").forEach(c => c.onclick = () => { calcModel = Number(c.dataset.i); calc();
+  $("#calc").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); });
+
+/* nav: clear over the hero, solid once the page moves, and the link of the section on screen is marked */
+const nav = $(".nav"), atTop = () => nav.classList.toggle("top", scrollY < 8);
+atTop(); addEventListener("scroll", atTop, { passive: true });
+if ("IntersectionObserver" in window) {
+  const links = new Map([...document.querySelectorAll(".nav li a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const owner = { ways: "why", chain: "rent", split: "rent" };
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = owner[e.target.id] || e.target.id;
+    links.forEach((a, k) => k === id ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+  }), { rootMargin: "-45% 0px -54% 0px" });
+  document.querySelectorAll("main section[id]").forEach(s => spy.observe(s));
+}
+
+/* the strip of job types moves only when motion is allowed; without it the list wraps */
+if (!reduce) {
+  const track = $("#runs-track");
+  track.insertAdjacentHTML("beforeend", [...track.children].map(li => `<li aria-hidden="true">${li.textContent}</li>`).join(""));
+  $("#runs").classList.add("go");
+}
+
+/* the AI chat plays once when it comes on screen: the request types out, then the answers arrive */
+const talk = $(".talk");
+if (!reduce && "IntersectionObserver" in window) {
+  const lines = [...talk.children], you = lines[0], text = you.textContent;
+  talk.classList.add("armed");
+  new IntersectionObserver((es, o) => {
+    if (!es[0].isIntersecting) return;
+    o.disconnect();
+    you.style.width = you.offsetWidth + "px"; you.style.minHeight = you.offsetHeight + "px";
+    you.textContent = ""; you.classList.add("in", "typing");
+    let n = 0;
+    const t = setInterval(() => {
+      you.textContent = text.slice(0, ++n);
+      if (n < text.length) return;
+      clearInterval(t); you.classList.remove("typing"); you.style.width = you.style.minHeight = "";
+      lines.slice(1).forEach((el, i) => setTimeout(() => el.classList.add("in"), 500 + i * 900));
+    }, 26);
+  }, { threshold: 0.35 }).observe(talk);
+}
+
+
+/* chain demo: one loop is 16 s. p = job progress in %, paid minutes follow progress of a 2 h job */
+const SAVE = 6, T = 16;
+const PH = [
+  { t0: 0.0, t1: 1.0, p0: 0, p1: 0, g: 0, text: "Waiting for a free RTX 4090" },
+  { t0: 1.0, t1: 5.2, p0: 0, p1: 36, g: 1, text: "Running on Seller PC 1" },
+  { t0: 5.2, t1: 6.4, p0: 36, p1: 36, g: 0, text: "The owner came back. Job saved and left.", left: 1, why: "Owner is using it" },
+  { t0: 6.4, t1: 10.2, p0: 36, p1: 70, g: 2, text: "Resumed on Seller PC 2 from the save point" },
+  { t0: 10.2, t1: 11.8, p0: 70, p1: 66, g: 0, text: "Seller PC 2 went offline. Back to the last save point.", left: 2, why: "Offline" },
+  { t0: 11.8, t1: 14.6, p0: 66, p1: 100, g: 3, text: "Resumed on Seller PC 3" },
+  { t0: 14.6, t1: 16.0, p0: 100, p1: 100, g: 0, text: "Finished. The other 55 min of the limit cost nothing.", done: 3 },
+];
+$("#cd-ticks").innerHTML = Array.from({ length: Math.floor(99 / SAVE) }, (_, i) => `<i style="left:${(i + 1) * SAVE}%"></i>`).join("");
+function drawDemo(t) {
+  const ph = PH.find(x => t >= x.t0 && t < x.t1) || PH[PH.length - 1];
+  const k = (t - ph.t0) / (ph.t1 - ph.t0);
+  const p = ph.p0 + (ph.p1 - ph.p0) * Math.min(1, Math.max(0, k));
+  const idx = PH.indexOf(ph);
+  const end1 = idx >= 2 ? 36 : (ph.g === 1 ? p : 0);
+  const end2 = idx >= 5 ? 66 : idx === 4 ? p : (ph.g === 2 ? p : 0);
+  const end3 = ph.g === 3 ? p : idx >= 6 ? 100 : 0;
+  $("#f1").style.width = end1 + "%";
+  $("#f2").style.left = "36%"; $("#f2").style.width = Math.max(0, end2 - 36) + "%";
+  $("#f3").style.left = "66%"; $("#f3").style.width = Math.max(0, end3 - 66) + "%";
+  $("#cd-status").textContent = ph.text;
+  const billed = idx <= 1 ? p : idx <= 3 ? p : idx === 4 ? 70 : idx === 5 ? 70 + (p - 66) : 104;
+  const min = Math.round(billed / 100 * 120);
+  $("#cd-bill").textContent = `Paid ${Math.floor(min / 60) ? Math.floor(min / 60) + " h " : ""}${min % 60} min`;
+  [1, 2, 3].forEach(g => {
+    const el = $("#g" + g), left = PH.slice(0, idx + 1).find(x => x.left === g);
+    el.classList.toggle("on", ph.g === g);
+    $("#s" + g).textContent = ph.g === g ? "Running your job" : left ? left.why : idx >= 6 && g === 3 ? "Finished your job" : "Free";
+  });
+}
+if (reduce) drawDemo(15.5);
+else {
+  let start = null, visible = false;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: 0.2 }).observe($("#demo"));
+  const frame = now => { if (visible) { if (start === null) start = now; drawDemo(((now - start) / 1000) % T); } else start = null; requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+  drawDemo(0);
+}
+
+const story = $("#story"), tabs = [...story.querySelectorAll(".rstep")];
+const setStep = i => { story.dataset.step = i + 1; tabs.forEach((el, j) => el.setAttribute("aria-selected", j === i)); };
+tabs.forEach((el, i) => { el.onclick = () => setStep(i); el.onmouseenter = () => setStep(i); });
+
+const helpTurns = [], HELP_START = ["How much can my card earn?", "What do I pay if my job ends early?", "Is my PC safe while I share?"];
+let helpBusy = false;
+function helpSay(text, who) {
+  const el = document.createElement("div"); el.className = "help-msg " + who; el.textContent = text;
+  $("#help-log").append(el); $("#help-log").scrollTop = $("#help-log").scrollHeight; return el;
+}
+function helpOpen(open) {
+  $("#help").hidden = !open; $("#help-btn").hidden = open; $("#help-btn").setAttribute("aria-expanded", open);
+  if (open) { if (!$("#help-log").children.length) helpSay("Hello. Ask me anything about renting a GPU, earning with yours, prices or safety.", "bot"); $("#help-q").focus(); }
+  else $("#help-btn").focus();
+}
+async function helpAsk(text) {
+  text = text.trim(); if (!text || helpBusy) return;
+  helpBusy = true; $("#help-send").disabled = true; $("#help-chips").hidden = true; $("#help-q").value = "";
+  helpSay(text, "me"); helpTurns.push({ role: "user", content: text });
+  const wait = helpSay("Writing…", "bot wait");
+  let answer;
+  try {
+    const r = await fetch(API + "/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: helpTurns.slice(-8), place: "page" }) });
+    const data = await r.json().catch(() => ({}));
+    answer = r.ok ? data.answer : (typeof data.detail === "string" ? data.detail : "");
+    if (r.ok) helpTurns.push({ role: "assistant", content: answer }); else helpTurns.pop();
+  } catch (e) { helpTurns.pop(); }
+  wait.className = "help-msg bot"; wait.textContent = answer || "The chat cannot be reached right now. The Questions section of this page has the main answers.";
+  $("#help-log").scrollTop = $("#help-log").scrollHeight;
+  helpBusy = false; $("#help-send").disabled = false; $("#help-q").focus();
+}
+$("#help-chips").append(...HELP_START.map(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => helpAsk(t); return b; }));
+$("#help-btn").onclick = () => helpOpen(true);
+$("#help-x").onclick = () => helpOpen(false);
+$("#help-form").onsubmit = e => { e.preventDefault(); helpAsk($("#help-q").value); };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("#help").hidden) helpOpen(false); });
+</script>
+</body>
+</html>
